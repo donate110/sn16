@@ -442,7 +442,7 @@ def _ensure_enc_pubkey_published(
     if not owner_hotkey:
         raise RuntimeError(
             "THINKER_OWNER_HOTKEY must be set before validators can share their "
-            "encrypted private key"
+            "encrypted X25519 key grant"
         )
     if owner_hotkey == hotkey:
         raise RuntimeError("owner and validator must use separate hotkeys")
@@ -950,7 +950,7 @@ def _run_chat(args: argparse.Namespace) -> int:
         )
         _status(f"connecting to Bittensor network: {args.network}")
         subtensor = bt.Subtensor(network=args.network)
-        _status(f"loading validator encryption key: {args.key_path}")
+        _status("loading validator encryption key")
         privkey, _pubkey = keystore.load_or_create_keypair(args.key_path)
         try:
             wallet = load_wallet(args.wallet, args.hotkey)
@@ -968,7 +968,7 @@ def _run_chat(args: argparse.Namespace) -> int:
         )
         _status(
             f"miner UID {args.miner} -> {miner_hotkey}; "
-            f"submission_epoch={pointer.epoch}, repo={pointer.repo_id}"
+            f"submission_epoch={pointer.epoch}, sha256={pointer.sha256[:12]}..."
         )
         transport = _build_real_transport(args, config)
         adapter_files = _fetch_chat_adapter_files(
@@ -1261,7 +1261,7 @@ def _run_validator_loop(args: argparse.Namespace) -> int:
         # cannot collide with discovery/common-seed reads in the epoch loop.
         owner_key_subtensor = bt.Subtensor(network=args.network)
         weight_subtensor = bt.Subtensor(network=args.network)
-        _status(f"loading validator encryption key: {args.key_path}")
+        _status("loading validator encryption key")
         privkey, pubkey = keystore.load_or_create_keypair(args.key_path)
         try:
             wallet = load_wallet(args.wallet, args.hotkey)
